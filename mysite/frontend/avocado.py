@@ -1,0 +1,35 @@
+import streamlit as st
+import requests
+
+st.title('Avocado Project')
+api_url = 'http://127.0.0.1:8000/avocado/'
+firmness = st.number_input('твердость', min_value=0.0, step=1.0)
+hue = st.number_input('оттенок', min_value=0, step=1)
+saturation = st.number_input('насыщенность', min_value=0, step=1)
+brightness = st.number_input('яркость', min_value=0, step=1)
+sound_db = st.number_input('sound', min_value=0, step=1)
+weight_g = st.number_input('вес', min_value=0, step=100)
+size_cm3 = st.number_input('размер', min_value=0, step=100)
+color_category = st.selectbox('цветовая категория', ['black', 'dark green', 'green', 'purple'])
+
+avocado_data = {
+    "firmness": firmness,
+    "hue": hue,
+    "saturation": saturation,
+    "brightness": brightness,
+    "sound_db": sound_db,
+    "weight_g": weight_g,
+    "size_cm3": size_cm3,
+    "color_category": color_category
+}
+
+if st.button('Проверка'):
+    try:
+        Answer = requests.post(api_url, json=avocado_data, timeout=10)
+        if Answer.status_code == 200:
+            result = Answer.json()
+            st.json(result)
+        else:
+            st.error(f'Ошибка: {Answer.status_code}')
+    except requests.exceptions.RequestException:
+        st.error(f'Не удалось подключиться к API')
